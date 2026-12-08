@@ -237,6 +237,15 @@ main {
   cursor: pointer;
 }
 
+/* The clipboard needs JavaScript */
+.actions .copy {
+  display: none;
+}
+
+.js .actions .copy {
+  display: inline-block;
+}
+
 .actions .copy:hover,
 .actions .source:hover {
   border-color: var(--accent);
@@ -247,15 +256,6 @@ main {
 .actions .source:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
   outline-offset: 2px;
-}
-
-/* The clipboard needs JavaScript */
-.actions .copy {
-  display: none;
-}
-
-.js .actions .copy {
-  display: inline-block;
 }
 
 .actions .copy.copied {
