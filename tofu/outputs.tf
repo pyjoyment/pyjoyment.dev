@@ -22,3 +22,8 @@ output "deploy_role" {
   description = "The role of the deployment of the environment production, for role-to-assume of the workflow Build"
   value       = aws_iam_role.deploy.arn
 }
+
+output "name_servers" {
+  description = "The name servers of the zone in Cloudflare, for the registration of the domain in Cloud Domains"
+  value       = cloudflare_zone.site.name_servers
+}

@@ -194,12 +194,11 @@ thousand of a month.
 as CloudFront takes its certificate from there only: the function, its role
 and its log group, its Function URL, the CloudFront distribution with its
 origin access control and its cache policy, the certificate of ACM, the role
-of the deployment, and the records of `pyjoyment.dev` in Cloudflare, which has
-the zone. It is applied by
-hand, never by CI, with the profile of the variable `aws_profile` of
-`tofu/terraform.tfvars`, or the credentials of `AWS_PROFILE` without it, and
-`allowed_account_ids` of the provider stops a profile of another account
-before it changes anything:
+of the deployment, and the zone of `pyjoyment.dev` in Cloudflare with its
+records. It is applied by hand, never by CI, with the profile of the variable
+`aws_profile` of `tofu/terraform.tfvars`, or the credentials of `AWS_PROFILE`
+without it, and `allowed_account_ids` of the provider stops a profile of
+another account before it changes anything:
 
 ```sh
 cd tofu
@@ -218,9 +217,22 @@ The state is in the bucket of the state of Pyjoyment-Lambda-Layers,
 `pyjoyment.dev/terraform.tfstate`.
 
 The token of the API of Cloudflare is the variable `cloudflare_api_token` in
-`tofu/terraform.tfvars`, which git ignores. It has `Zone:Read`, for the lookup
-of the zone, and `Zone:DNS:Edit`, for its records, of the zone `pyjoyment.dev`
-only. The records point at CloudFront without the proxy of Cloudflare, as the
+`tofu/terraform.tfvars`, which git ignores, with the ID of the account of
+Cloudflare in `cloudflare_account_id`. It has `Zone:Edit`, for the zone, and
+`Zone:DNS:Edit`, for its records, of all the zones of the account, as a token
+of one zone is bound to its ID: it does not create the zone, nor see the one
+that replaces it, of another ID.
+
+The zone is a resource, not a data source, as Cloudflare deletes a zone whose
+domain does not delegate to it for some days, as when the registrar holds the
+domain: the plan then creates it again, instead of failing on its lookup. A new
+zone may have other name servers, of the output `name_servers`, which the
+registration of Cloud Domains of the project `test-project-379212` takes by
+hand. A zone that exists and is not in the state is imported first, with
+`tofu import cloudflare_zone.site <zone-id>`. `prevent_destroy` keeps a plan
+from deleting it.
+
+The records point at CloudFront without the proxy of Cloudflare, as the
 distribution is the CDN, and the one of the apex is a CNAME, which Cloudflare
 flattens.
 

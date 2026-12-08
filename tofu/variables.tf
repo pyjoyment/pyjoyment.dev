@@ -1,7 +1,12 @@
 variable "cloudflare_api_token" {
-  description = "A token of the API of Cloudflare with Zone:DNS:Edit and Zone:Read of the zone of the domain, in terraform.tfvars, which git ignores"
+  description = "A token of the API of Cloudflare with Zone:Edit and Zone:DNS:Edit of all the zones of the account, in terraform.tfvars, which git ignores"
   type        = string
   sensitive   = true
+}
+
+variable "cloudflare_account_id" {
+  description = "The ID of the account of Cloudflare of the zone of the domain, in terraform.tfvars"
+  type        = string
 }
 
 variable "aws_profile" {

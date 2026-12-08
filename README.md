@@ -47,13 +47,14 @@ AWS_PROFILE=<profile> uv run --project site python deploy.py --distribution E3L5
 ## Infrastructure
 
 `tofu/` creates the function, its Function URL, the CloudFront distribution,
-the certificate and the records of the domain in Cloudflare. It needs a
-profile of AWS of the account `959435416781` and a token of the API of
-Cloudflare, in `tofu/terraform.tfvars`:
+the certificate, and the zone of the domain in Cloudflare with its records. It
+needs a profile of AWS of the account `959435416781`, and a token of the API of
+Cloudflare with the ID of its account, in `tofu/terraform.tfvars`:
 
 ```hcl
-cloudflare_api_token = "..."
-aws_profile          = "<profile>"
+cloudflare_api_token  = "..."
+cloudflare_account_id = "..."
+aws_profile           = "<profile>"
 ```
 
 Without `aws_profile`, the profile is the one of `AWS_PROFILE`. The first
