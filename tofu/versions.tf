@@ -22,15 +22,17 @@ terraform {
     bucket       = "pyjoyment-tofu-state-959435416781"
     key          = "pyjoyment.dev/terraform.tfstate"
     region       = "us-east-1"
+    profile      = var.aws_profile
     use_lockfile = true
   }
 }
 
 # us-east-1 for everything, as CloudFront takes its certificate from there only
 provider "aws" {
-  region = "us-east-1"
+  region  = "us-east-1"
+  profile = var.aws_profile
 
-  # The credentials come from AWS_PROFILE, and a profile of another account fails before it changes anything
+  # A profile of another account fails before it changes anything
   allowed_account_ids = [local.account_id]
 
   default_tags {

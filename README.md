@@ -53,14 +53,16 @@ Cloudflare, in `tofu/terraform.tfvars`:
 
 ```hcl
 cloudflare_api_token = "..."
+aws_profile          = "<profile>"
 ```
 
-The first apply takes the function of the build above:
+Without `aws_profile`, the profile is the one of `AWS_PROFILE`. The first
+apply takes the function of the build above:
 
 ```sh
-AWS_PROFILE=<profile> tofu -chdir=tofu init
-AWS_PROFILE=<profile> tofu -chdir=tofu plan -out=tfplan
-AWS_PROFILE=<profile> tofu -chdir=tofu apply tfplan
+tofu -chdir=tofu init
+tofu -chdir=tofu plan -out=tfplan
+tofu -chdir=tofu apply tfplan
 ```
 
 ## License

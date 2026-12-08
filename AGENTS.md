@@ -196,16 +196,22 @@ and its log group, its Function URL, the CloudFront distribution with its
 origin access control and its cache policy, the certificate of ACM, the role
 of the deployment, and the records of `pyjoyment.dev` in Cloudflare, which has
 the zone. It is applied by
-hand, never by CI, with the credentials of `AWS_PROFILE`, and
+hand, never by CI, with the profile of the variable `aws_profile` of
+`tofu/terraform.tfvars`, or the credentials of `AWS_PROFILE` without it, and
 `allowed_account_ids` of the provider stops a profile of another account
 before it changes anything:
 
 ```sh
 cd tofu
-AWS_PROFILE=<profile> mise exec -- tofu init
-AWS_PROFILE=<profile> mise exec -- tofu plan -out=tfplan
-AWS_PROFILE=<profile> mise exec -- tofu apply tfplan
+mise exec -- tofu init
+mise exec -- tofu plan -out=tfplan
+mise exec -- tofu apply tfplan
 ```
+
+The backend takes `aws_profile` too, as OpenTofu evaluates the variables in
+the block `backend` since 1.8, so that `init` reads the state with the same
+profile. A change of `aws_profile` changes the configuration of the backend,
+which `init` takes again with `-reconfigure`.
 
 The state is in the bucket of the state of Pyjoyment-Lambda-Layers,
 `pyjoyment-tofu-state-959435416781`, under the key

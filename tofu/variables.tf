@@ -4,6 +4,12 @@ variable "cloudflare_api_token" {
   sensitive   = true
 }
 
+variable "aws_profile" {
+  description = "A profile of AWS of the account, in terraform.tfvars, for the provider and the backend, or null for the credentials that the AWS CLI finds, as of AWS_PROFILE"
+  type        = string
+  default     = null
+}
+
 variable "runtime" {
   description = "The runtime of Python of the function, the one of \"generate lambda-zip --runtime\""
   type        = string
