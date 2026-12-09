@@ -384,6 +384,9 @@ scenarios:
       - id: asgi
         title: FastAPI application on a Pyjo server
         summary: FastAPI under /api with its lifespan and its documentation, as a task of asyncio of the server
+      - id: mojo
+        title: mojo.py application on a Pyjo server
+        summary: The Hello World of mojo.py under /mojo, with its WebSocket and its Server-Sent Events, as a task of asyncio of the server
       - id: cli
         title: Command-line programs on a Pyjo server
         summary: The output of ping streamed as it comes, and the calculator bc on a WebSocket
