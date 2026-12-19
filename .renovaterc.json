@@ -36,9 +36,9 @@
   },
   "packageRules": [
     {
-      "description": "Pyjoyment is of the same organization and the site shows its latest release, so its bump is not held by minimumReleaseAge. deploy.py fails while Pyjoyment-Lambda-Layers has no layer of the new release yet, instead of running the site on another Pyjoyment.",
+      "description": "Pyjoyment and the Pyjo-* distributions are of the same organization and the site shows their latest releases, so their bumps are not held by minimumReleaseAge. They are matched by name, as some of them have no URL of the source on PyPI. deploy.py fails while Pyjoyment-Lambda-Layers has no layer of a new Pyjoyment yet, instead of running the site on another Pyjoyment.",
       "matchDatasources": ["pypi"],
-      "matchPackageNames": ["/^pyjoyment$/i"],
+      "matchPackageNames": ["/^pyjo(yment)?([-_.].+)?$/i"],
       "minimumReleaseAge": "0 days"
     },
     {
