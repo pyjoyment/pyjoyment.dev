@@ -1,5 +1,3 @@
-import Pyjo.Promise
-
 from Pyjoyment.Lite import *
 
 import asyncio
@@ -34,10 +32,10 @@ def websocket_chat(c):
     c.on('finish', lambda c, *args: sockets.discard(c))
 
 
-# The server of asyncio, which starts with the one of Pyjoyment, as a task of the loop of the reactor of asyncio
+# The server of asyncio, which starts with the one of Pyjoyment, in the loop of the reactor of asyncio
 @hook('before_server_start')
-def tcp(server, app):
-    Pyjo.Promise.new(asyncio.start_server(chat, '127.0.0.1', 4000))
+async def tcp(server, app):
+    await asyncio.start_server(chat, '127.0.0.1', 4000)
 
 
 app.start()

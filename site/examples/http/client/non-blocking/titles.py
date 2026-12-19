@@ -12,10 +12,12 @@ urls = sys.argv[1:] or [
 ua = Pyjo.UserAgent.new(max_redirects=5, request_timeout=20)
 
 
-def title(tx):
+@Pyjo.Promise.coroutine
+async def title(url):
+    tx = await ua.get_p(url)
     print(f'{tx.req.url}: {tx.result.dom().at("title").text}')
 
 
 # Two requests at a time, each title as it comes, and the script waits for the last one
-promise = Pyjo.Promise.map(lambda url: ua.get_p(url).then(title), *urls, concurrency=2)
+promise = Pyjo.Promise.map(title, *urls, concurrency=2)
 promise.catch(lambda err: sys.exit(f'Failed: {err}')).wait()
