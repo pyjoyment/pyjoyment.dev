@@ -102,6 +102,10 @@ environment of `site/` does not have, as Django, Flask, Pyjo-GCP or Pyjo-MCP.
 The site runs on the Pyjoyment of `uv.lock`, a release of PyPI, while the
 examples, which the site shows and does not run, may describe the next
 release before it.
+`site/pyproject.toml` names its exact version, `Pyjoyment==`, so that a new
+Pyjoyment comes to the site with the pull request of Renovate for it only: with
+`>=`, a lock file maintenance, which merges itself, would move `uv.lock` and
+deploy it.
 A file whose real name is hidden, as `.mcp.json`, is in the directory of its
 scenario without its dot, with its real name as its `title` in the catalog,
 as `list_tree` and `generate lambda-zip` leave the hidden files out. `t/examples.py` compiles each

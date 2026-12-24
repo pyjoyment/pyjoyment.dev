@@ -3,8 +3,9 @@ name = "pyjoyment-dev"
 version = "0"
 description = "The website of Pyjoyment, pyjoyment.dev."
 requires-python = ">=3.12"
-# The Pyjoyment of the tests, of the build and of the function
-dependencies = ["Pyjoyment>=0.6.0"]
+# The Pyjoyment of the tests, of the build and of the function: an exact version, so that only the pull request of
+# Renovate for Pyjoyment moves it, not a lock file maintenance
+dependencies = ["Pyjoyment==0.7.0"]
 
 # Not a package: the application is the script app.py, which "generate lambda-zip" puts into the function with the other
 # files of this directory
