@@ -37,7 +37,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyjoyment", specifier = ">=0.6.0" }]
+requires-dist = [{ name = "pyjoyment", specifier = ">=0.7.0" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pyjo-aws", specifier = ">=0.2.0" }]
