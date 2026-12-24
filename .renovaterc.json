@@ -42,6 +42,14 @@
       "minimumReleaseAge": "0 days"
     },
     {
+      "description": "opentofu of mise.toml and the linter tofu of .trunk/trunk.yaml, which formats the files of tofu/, are the same release of OpenTofu, in one pull request.",
+      "matchPackageNames": ["opentofu/opentofu"],
+      "groupName": "opentofu",
+      "group": {
+        "commitMessageTopic": "dependency opentofu"
+      }
+    },
+    {
       "description": "requires-python of pyproject.toml is the lowest Python that the distribution supports, on purpose, not the Python of mise.toml, so rangeStrategy bump must not raise it.",
       "matchManagers": ["pep621"],
       "matchDepTypes": ["requires-python"],

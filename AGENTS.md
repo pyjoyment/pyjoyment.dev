@@ -326,6 +326,10 @@ repository again, `.tflint.hcl`, which a definition of tflint in
 Trunk Check, as `tflint --init` downloads the plugins from the releases of
 GitHub, whose API limits the requests without a token.
 
+OpenTofu has one version, of `mise.toml` and of the linter `tofu` of
+`.trunk/trunk.yaml`, where `!` keeps it from `trunk upgrade`: Renovate bumps
+both in one pull request, by the group `opentofu` of `.renovaterc.json`.
+
 Renovate does not bump the providers of `tofu/` nor its `required_version`,
 as the configuration is applied by hand: the providers and their lock are
 upgraded when it is applied.
