@@ -12,8 +12,8 @@ from Pyjoyment.Lite import *
 import os
 
 
-# The startup probe of /readyz and the liveness probe of /livez of Cloud Run
-plugin('Health')
+# The probes of service.yaml. Cloud Run keeps some paths that end with "z" for itself, as "/healthz"
+plugin('Health', livez='/health/live', readyz='/health/ready', healthz=None)
 
 # The metrics of Pyjoyment and of the application, sent to Cloud Monitoring with OTLP and the token of the service account,
 # without a collector next to the application. The requests of the tokens have metrics of their own, which nobody

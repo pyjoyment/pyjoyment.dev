@@ -22,10 +22,10 @@ spec:
               value: "4000"
           startupProbe:
             httpGet:
-              path: /readyz
+              path: /health/ready
           # An instance has its CPU only for the requests and the probes, so an export between the requests waits for
           # the next probe
           livenessProbe:
             periodSeconds: 30
             httpGet:
-              path: /livez
+              path: /health/live
