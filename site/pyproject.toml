@@ -14,4 +14,4 @@ package = false
 
 # The Pyjo-AWS of deploy.py, which "uv export --no-dev" of "generate lambda-zip" leaves out of the function
 [dependency-groups]
-dev = ["Pyjo-AWS>=0.2.0"]
+dev = ["Pyjo-AWS>=0.3.0"]
