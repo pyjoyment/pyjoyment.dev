@@ -40,13 +40,13 @@ resource "google_cloud_run_v2_service" "myapp" {
 
       startup_probe {
         http_get {
-          path = "/readyz"
+          path = "/health/ready"
         }
       }
 
       liveness_probe {
         http_get {
-          path = "/livez"
+          path = "/health/live"
         }
       }
     }

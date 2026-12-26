@@ -17,7 +17,7 @@ spec:
               value: json
           startupProbe:
             httpGet:
-              path: /readyz
+              path: /health/ready
           livenessProbe:
             httpGet:
-              path: /livez
+              path: /health/live
