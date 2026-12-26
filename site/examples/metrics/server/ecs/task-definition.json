@@ -1,0 +1,47 @@
+{
+  "family": "shop",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/shop",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "cpu": "256",
+  "memory": "512",
+  "containerDefinitions": [
+    {
+      "name": "shop",
+      "image": "123456789012.dkr.ecr.eu-central-1.amazonaws.com/shop:1.0",
+      "portMappings": [{ "containerPort": 3000 }],
+      "environment": [
+        { "name": "PYJO_MODE", "value": "production" },
+        { "name": "OTEL_SERVICE_NAME", "value": "shop" },
+        {
+          "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "value": "https://monitoring.eu-central-1.amazonaws.com"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD",
+          "python",
+          "-m",
+          "Pyjo",
+          "sys.exit(g('http://127.0.0.1:3000/livez').code != 200)"
+        ],
+        "startPeriod": 30
+      },
+      "stopTimeout": 30,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/shop",
+          "awslogs-region": "eu-central-1",
+          "awslogs-stream-prefix": "shop"
+        }
+      }
+    }
+  ]
+}

@@ -21,6 +21,9 @@ features:
   - id: gcp
     title: GCP
     summary: Google Cloud without its client libraries
+  - id: metrics
+    title: Metrics
+    summary: Metrics of an application, for Prometheus, OpenTelemetry and the clouds
   - id: mcp
     title: MCP
     summary: Model Context Protocol servers and clients
@@ -291,6 +294,45 @@ scenarios:
         files:
           - name: reports.py
           - name: t/latest.py
+  metrics:
+    server:
+      - id: prometheus
+        title: Prometheus
+        summary: A counter, a histogram and a gauge of the application next to the metrics of Pyjoyment, of all the workers on /metrics
+        files:
+          - name: app.py
+          - name: prometheus.yml
+          - name: run.sh
+      - id: opentelemetry
+        title: OpenTelemetry collector
+        summary: The metrics sent with OTLP to a collector, which passes them on to any backend, without the SDK
+        files:
+          - name: app.py
+          - name: collector.yaml
+          - name: run.sh
+      - id: lambda
+        title: CloudWatch from Lambda
+        summary: The metrics in the log of the function, of which CloudWatch makes metrics, without a request, and their dashboard
+        files:
+          - name: app.py
+          - name: deploy.sh
+          - name: dashboard.tf
+      - id: ecs
+        title: CloudWatch from ECS
+        summary: The metrics sent with OTLP to CloudWatch, signed with the role of the task, without an agent, and their dashboard
+        files:
+          - name: app.py
+          - name: task-definition.json
+          - name: deploy.sh
+          - name: dashboard.tf
+      - id: cloud-run
+        title: Cloud Monitoring from Cloud Run
+        summary: The metrics sent with OTLP to Google Cloud with the token of the service account, without a collector, and their dashboard
+        files:
+          - name: app.py
+          - name: service.yaml
+          - name: deploy.sh
+          - name: dashboard.tf
   mcp:
     server:
       - id: http
