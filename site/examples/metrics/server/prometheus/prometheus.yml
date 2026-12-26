@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: shop
+    static_configs:
+      # The server of the machine, from the container of Prometheus
+      - targets: [host.docker.internal:3000]

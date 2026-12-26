@@ -1,0 +1,31 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  template:
+    spec:
+      # The service account of the token, whose roles only write metrics
+      serviceAccountName: shop-sa@myproject.iam.gserviceaccount.com
+      containers:
+        - image: europe-west1-docker.pkg.dev/myproject/apps/shop
+          env:
+            - name: PYJO_MODE
+              value: production
+            # The label "job" of the metrics
+            - name: OTEL_SERVICE_NAME
+              value: shop
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: https://telemetry.googleapis.com
+            # The last export, after the graceful stop, in the 10 seconds that Cloud Run gives an instance to stop
+            - name: OTEL_EXPORTER_OTLP_TIMEOUT
+              value: "4000"
+          startupProbe:
+            httpGet:
+              path: /health/ready
+          # An instance has its CPU only for the requests and the probes, so an export between the requests waits for
+          # the next probe
+          livenessProbe:
+            periodSeconds: 30
+            httpGet:
+              path: /health/live

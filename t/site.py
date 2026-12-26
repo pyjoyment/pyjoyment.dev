@@ -82,6 +82,11 @@ def check(t: Pyjo.Test.Pyjo.object, cache: str, analytics: bool) -> None:
         t.get_ok('/aws/server/lambda').status_is(200).text_is('#tab-2', 'main.tf')
         t.element_exists('#panel-2 code.language-hcl').element_exists('script[src="/js/hcl.js"]')
 
+        t.get_ok('/metrics/server').status_is(200).text_is('title', 'Metrics Server | Pyjoyment')
+        t.element_count_is('.scenario:not(.soon)', 5)
+        t.get_ok('/metrics/server/prometheus').status_is(200).text_is('#tab-1', 'prometheus.yml')
+        t.element_exists('#panel-1 code.language-yaml')
+
         # The order and the titles of the tabs of the catalog
         t.get_ok('/mcp/cli/claude').status_is(200).text_is('#tab-0', 'claude.sh').text_is('#tab-1', '.mcp.json')
 
