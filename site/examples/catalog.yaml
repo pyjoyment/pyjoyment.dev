@@ -333,6 +333,45 @@ scenarios:
           - name: service.yaml
           - name: deploy.sh
           - name: dashboard.tf
+    client:
+      - id: requests
+        title: Durations of requests
+        summary: The requests of a script, which the user agent measures itself, by their servers and statuses, without an exporter
+      - id: services
+        title: Requests to other services
+        summary: The durations and the errors of the requests that an application makes to other services, for Prometheus
+        files:
+          - name: app.py
+          - name: run.sh
+    cli:
+      - id: textfile
+        title: Job of cron for node_exporter
+        summary: The metrics of a backup in a file for Prometheus, which has nothing to scrape once the job has ended
+        files:
+          - name: backup.py
+          - name: run.sh
+      - id: otlp
+        title: Job with OpenTelemetry
+        summary: The metrics of a report sent with OTLP at the end of the script, also when it fails
+        files:
+          - name: report.py
+          - name: orders.csv
+          - name: run.sh
+    tester:
+      - id: monitoring
+        title: Monitoring with a test script
+        summary: A scenario of a live service, a test script that runs every minute, whose results are metrics with alerts of Prometheus
+        files:
+          - name: monitoring.py
+          - name: scenario.py
+          - name: alerts.yml
+          - name: run.sh
+      - id: test
+        title: Test of metrics
+        summary: The metrics of an application and the labels of its routes, tested without a server
+        files:
+          - name: app.py
+          - name: t/metrics.py
   mcp:
     server:
       - id: http
