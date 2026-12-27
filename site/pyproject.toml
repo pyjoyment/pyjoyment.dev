@@ -4,15 +4,16 @@ version = "0"
 description = "The website of Pyjoyment, pyjoyment.dev."
 requires-python = ">=3.12"
 # The Pyjoyment of the tests, of the build and of the function: an exact version, so that only the pull request of
-# Renovate for Pyjoyment moves it, not a lock file maintenance
-dependencies = ["Pyjoyment==0.7.1"]
+# Renovate for Pyjoyment moves it, not a lock file maintenance. Pyjo-AWS has the plugin CloudWatch, which the layer of
+# Pyjoyment gives the function too
+dependencies = ["Pyjo-AWS>=0.3.0", "Pyjoyment==0.7.1"]
 
 # Not a package: the application is the script app.py, which "generate lambda-zip" puts into the function with the other
 # files of this directory
 [tool.uv]
 package = false
 
-# The Pyjo-AWS of deploy.py and the Pyjo-GCP of deploy_echo.py, which "uv export --no-dev" of
-# "generate lambda-zip" leaves out of the function
+# The Pyjo-GCP of deploy_echo.py, which "uv export --no-dev" of "generate lambda-zip" leaves out of the function; the
+# Pyjo-AWS of deploy.py is the one of the application
 [dependency-groups]
-dev = ["Pyjo-AWS>=0.2.0", "Pyjo-GCP>=0.3.0"]
+dev = ["Pyjo-GCP>=0.3.0"]

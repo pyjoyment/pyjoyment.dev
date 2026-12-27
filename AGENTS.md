@@ -154,6 +154,29 @@ The probes are at `/health/live` and `/health/ready`, as Cloud Run keeps some
 paths that end with `z` for itself. The service has no liveness probe, as the
 manager of prefork replaces a worker that hangs.
 
+## Metrics
+
+The metrics of each side go to the monitoring of its cloud, with a dashboard of
+`tofu/dashboards.tf`, next to the metrics that the cloud has itself.
+
+The plugin CloudWatch of Pyjo-AWS writes the duration of the requests to the
+log of the function, of which CloudWatch makes metrics, in the namespace
+`pyjoyment.dev`, and does nothing outside of Lambda. Its only dimension is
+`http.route`, as CloudWatch charges for each combination of the values, and the
+routes are few; the errors are in the metrics of CloudFront and of Lambda. The
+function sees only the requests that CloudFront does not have in its cache.
+Pyjo-AWS is a dependency of `site/`, for a `function.zip` with Pyjoyment of its
+own, while the layer of Pyjoyment has it too, and is the one that Python takes,
+as the package `Pyjo` is there.
+
+The echo sends its metrics with the plugin OpenTelemetry to the Telemetry API of
+Google Cloud, when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, as `tofu/echo.tf` does:
+`echo.connections`, `echo.messages` and `echo.rejected`, and those of Pyjoyment
+and of the process. An instance has its CPU as long as a WebSocket is open, so
+its exports come on time, and the last one is of its stop, in the 10 seconds of
+Cloud Run, which `PYJO_GRACEFUL_TIMEOUT` and `OTEL_EXPORTER_OTLP_TIMEOUT`
+share. Without the reader of the plugin, the instruments cost nothing.
+
 ## Building
 
 `generate lambda-zip --function-only` writes `site/dist/function.zip`, the
@@ -190,9 +213,7 @@ AWS_PROFILE=<profile> mise exec -- uv run --project site python deploy.py --dist
 ```
 
 `deploy.py` calls the APIs of AWS with `Pyjo.AWS.Client` of Pyjo-AWS, as
-Pyjoyment-Lambda-Layers does, instead of the AWS CLI: it is the dependency of
-the group `dev` of `site/`, which `uv export --no-dev` of
-`generate lambda-zip` leaves out of the function, which does not use it. It takes the credentials that the AWS CLI finds, of the
+Pyjoyment-Lambda-Layers does, instead of the AWS CLI. It takes the credentials that the AWS CLI finds, of the
 environment, which `aws-actions/configure-aws-credentials` sets, or of a
 profile.
 

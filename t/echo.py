@@ -1,3 +1,4 @@
+import Pyjo.Metrics.Export
 import Pyjo.Test.Pyjo
 
 from Pyjo.File import curfile
@@ -8,6 +9,22 @@ from Pyjo.Test import *
 ECHO = curfile().dirname().sibling('echo', 'app.py')
 
 t = Pyjo.Test.Pyjo.new(ECHO)
+
+# The metrics record from the moment that they have a reader, as the plugin OpenTelemetry on Cloud Run
+reader = Pyjo.Metrics.Export.MetricReader.new()
+t.app.metrics.add_reader(reader)
+
+
+def values() -> dict:
+    return {
+        (metric.name, point.attributes.get('type')): point.value
+        for resource in reader.collect().resource_metrics
+        for scope in resource.scope_metrics
+        if scope.scope.name == 'echo'
+        for metric in scope.metrics
+        for point in metric.data.data_points
+    }
+
 
 with subtest('Page'):
     t.get_ok('/echo').status_is(200).content_type_like(r'^text/plain').header_is('Cache-Control', 'no-cache')
@@ -32,5 +49,12 @@ with subtest('Too many messages'):
     for _ in range(40):
         t.tx.send('a' * 4000)
     t.finished_ok(1013)
+
+with subtest('Metrics'):
+    metrics = values()
+    is_ok(metrics['echo.connections', None], 0, 'no open connections')
+    ok(metrics['echo.messages', 'text'] >= 2, 'messages of text')
+    is_ok(metrics['echo.messages', 'binary'], 1, 'one message of binary')
+    ok(metrics['echo.rejected', None] >= 1, 'a connection over the rate')
 
 done_testing()

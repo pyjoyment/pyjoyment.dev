@@ -2,7 +2,7 @@
 
 resource "google_project_service" "echo" {
   provider = google-beta
-  for_each = toset(["iam", "iamcredentials", "run", "storage", "sts"])
+  for_each = toset(["iam", "iamcredentials", "monitoring", "run", "storage", "sts", "telemetry"])
 
   service            = "${each.key}.googleapis.com"
   disable_on_destroy = false
@@ -21,7 +21,7 @@ resource "google_storage_bucket" "echo" {
   depends_on = [google_project_service.echo]
 }
 
-# Without any role, as the application calls no API of Google Cloud
+# The identity of the application, whose roles only write metrics
 resource "google_service_account" "echo" {
   provider = google-beta
 
@@ -29,6 +29,15 @@ resource "google_service_account" "echo" {
   display_name = "The echo of ${local.domain}"
 
   depends_on = [google_project_service.echo]
+}
+
+resource "google_project_iam_member" "echo" {
+  provider = google-beta
+  for_each = toset(["roles/serviceusage.serviceUsageConsumer", "roles/telemetry.metricsWriter"])
+
+  project = local.project
+  role    = each.value
+  member  = google_service_account.echo.member
 }
 
 # The skeleton of the service, with an image of Google in the place of the application, which answers each path. A
@@ -82,10 +91,27 @@ resource "google_cloud_run_v2_service" "echo" {
         value = "1"
       }
 
-      # Under the 10 seconds that Cloud Run gives an instance to stop
+      # The graceful stop and the last export of the metrics after it, in the 10 seconds that Cloud Run gives an instance
+      # to stop
       env {
         name  = "PYJO_GRACEFUL_TIMEOUT"
-        value = "8"
+        value = "4"
+      }
+
+      env {
+        name  = "OTEL_EXPORTER_OTLP_TIMEOUT"
+        value = "4000"
+      }
+
+      env {
+        name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
+        value = "https://telemetry.googleapis.com"
+      }
+
+      # The label "job" of the metrics
+      env {
+        name  = "OTEL_SERVICE_NAME"
+        value = "${local.name}-echo"
       }
 
       # The log of JSON, which Cloud Logging reads with its levels

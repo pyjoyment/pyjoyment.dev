@@ -40,20 +40,20 @@ name = "pyjoyment-dev"
 version = "0"
 source = { virtual = "." }
 dependencies = [
+    { name = "pyjo-aws" },
     { name = "pyjoyment" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "pyjo-aws" },
     { name = "pyjo-gcp" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyjoyment", specifier = "==0.7.1" }]
+requires-dist = [
+    { name = "pyjo-aws", specifier = ">=0.3.0" },
+    { name = "pyjoyment", specifier = "==0.7.1" },
+]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "pyjo-aws", specifier = ">=0.2.0" },
-    { name = "pyjo-gcp", specifier = ">=0.3.0" },
-]
+dev = [{ name = "pyjo-gcp", specifier = ">=0.3.0" }]
