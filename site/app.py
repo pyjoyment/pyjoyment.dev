@@ -3,6 +3,7 @@ import Pyjo.YAML
 from Pyjo.File import curfile
 from Pyjoyment.Lite import *
 
+import datetime
 import platform
 
 
@@ -153,6 +154,7 @@ def page(c, feature: str | None = None, role: str | None = None, scenario: str |
         choices=choices,
         current=current,
         canonical=HOME + path(feature, role, scenario),
+        year=datetime.date.today().year,
     )
     # After the rendering, so that the page of an exception of a template is not cached
     c.res.headers.cache_control = cache_control(c)
@@ -237,6 +239,10 @@ plugin('SecurityHeaders', csp=CONTENT_SECURITY_POLICY, permissions=PERMISSIONS_P
 # Lambda; by the route alone, as CloudWatch charges for each combination of the values, and CloudFront and Lambda count
 # the errors themselves
 plugin('CloudWatch', namespace='pyjoyment.dev', dimensions=['http.route'])
+
+# The templates of the site are of Jinja, and the page of not found of Pyjoyment stays one of ep
+plugin('JinjaRenderer', template={'trim_blocks': True, 'lstrip_blocks': True})
+app.renderer.default_handler = 'jinja'
 
 
 @get('/')
