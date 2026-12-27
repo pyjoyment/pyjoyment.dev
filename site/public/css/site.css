@@ -46,6 +46,55 @@ main {
   height: auto;
 }
 
+.logo {
+  position: relative;
+  display: inline-block;
+}
+
+/* Over the joystick of the logo, which is 86 of its 322 units wide */
+.joystick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% * 86 / 322);
+  aspect-ratio: 86 / 76;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+.joystick:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline-offset: 2px;
+}
+
+.joystick svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The joystick of the button in the place of the one of the image */
+.logo:has(.joystick svg) img {
+  clip-path: inset(0 0 0 calc(100% * 86 / 322));
+}
+
+/* The stick leans to the right in joystick.svg, by 12.6 degrees at its bottom, at 100,116 */
+.stick {
+  transform-origin: 100px 116px;
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+[data-side="middle"] .stick {
+  transform: rotate(-12.6deg);
+}
+
+[data-side="left"] .stick {
+  transform: rotate(-25.2deg);
+}
+
 .tagline {
   /* As far from the features as the features from the roles, below them */
   margin: 0.5rem 0 var(--links);
@@ -350,7 +399,8 @@ main {
     stroke-dashoffset: 0;
   }
 
-  .chip {
+  .chip,
+  .stick {
     transition: none;
   }
 }
