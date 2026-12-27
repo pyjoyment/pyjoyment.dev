@@ -68,7 +68,7 @@ locals {
 
   # The project of Google Cloud of the echo, and its region
   project = "pyjoyment"
-  region  = "europe-west1"
+  region  = "us-east1"
 
   # The immutable subject of the OIDC tokens of the repository, with the IDs of its owner and of itself, as
   # sub_claim_prefix of `gh api repos/pyjoyment/pyjoyment.dev/actions/oidc/customization/sub` gives it
