@@ -232,6 +232,11 @@ PERMISSIONS_POLICY = {
 # takes no POST
 plugin('SecurityHeaders', csp=CONTENT_SECURITY_POLICY, permissions=PERMISSIONS_POLICY)
 
+# The metrics of the requests in the log of the function, of which CloudWatch makes metrics, and nothing outside of
+# Lambda; by the route alone, as CloudWatch charges for each combination of the values, and CloudFront and Lambda count
+# the errors themselves
+plugin('CloudWatch', namespace='pyjoyment.dev', dimensions=['http.route'])
+
 
 @get('/')
 def index(c):

@@ -42,3 +42,11 @@ output "echo_identity_provider" {
   description = "The provider of the identities of GitHub Actions, for workload_identity_provider of the workflow Echo"
   value       = google_iam_workload_identity_pool_provider.github.name
 }
+
+output "dashboards" {
+  description = "The dashboards of the site in CloudWatch and of the echo in Cloud Monitoring"
+  value = [
+    "https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/${aws_cloudwatch_dashboard.site.dashboard_name}",
+    "https://console.cloud.google.com/monitoring/dashboards/builder/${basename(google_monitoring_dashboard.echo.id)}?project=${local.project}",
+  ]
+}
