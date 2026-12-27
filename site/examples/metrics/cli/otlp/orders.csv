@@ -1,0 +1,4 @@
+number,amount,status
+1001,42.00,paid
+1002,17.50,paid
+1003,0.00,declined

@@ -1,0 +1,22 @@
+groups:
+  - name: shop
+    rules:
+      # Two runs in a row that failed
+      - alert: ShopOrders
+        expr: pyjo_prove_script_success{script="scenario.py"} == 0
+        for: 90s
+        annotations:
+          summary: The scenario of the orders of the shop fails
+
+      # The last result stays when the service no longer runs the scenario
+      - alert: ShopNotChecked
+        expr: time() - pyjo_prove_script_last_run_timestamp_seconds{script="scenario.py"} > 300
+        annotations:
+          summary: The scenario of the orders of the shop has not run for 5 minutes
+
+      # A step of the scenario, a subtest, with its time
+      - alert: ShopSlow
+        expr: pyjo_prove_test_duration_seconds{script="scenario.py", test="order"} > 2
+        for: 5m
+        annotations:
+          summary: An order of the shop takes more than 2 seconds

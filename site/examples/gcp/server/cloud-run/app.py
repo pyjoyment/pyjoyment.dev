@@ -11,8 +11,8 @@ from Pyjoyment.Lite import *
 import os
 
 
-# The startup probe of /readyz and the liveness probe of /livez of Cloud Run
-plugin('Health')
+# The probes of service.yaml. Cloud Run keeps some paths that end with "z" for itself, as "/healthz"
+plugin('Health', livez='/health/live', readyz='/health/ready', healthz=None)
 
 # The token of the service account of the service, of the metadata server of Cloud Run, which reads the bucket
 storage = Pyjo.GCP.Client.new(service='storage', scopes=['https://www.googleapis.com/auth/devstorage.read_only'])

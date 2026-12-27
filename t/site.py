@@ -86,6 +86,9 @@ def check(t: Pyjo.Test.Pyjo.object, cache: str, analytics: bool) -> None:
         t.element_count_is('.scenario:not(.soon)', 5)
         t.get_ok('/metrics/server/prometheus').status_is(200).text_is('#tab-1', 'prometheus.yml')
         t.element_exists('#panel-1 code.language-yaml')
+        t.get_ok('/metrics').status_is(200).element_exists_not('.chip.role.empty')
+        for role in 'client', 'cli', 'tester':
+            t.get_ok(f'/metrics/{role}').status_is(200).element_count_is('.scenario:not(.soon)', 2)
 
         # The order and the titles of the tabs of the catalog
         t.get_ok('/mcp/cli/claude').status_is(200).text_is('#tab-0', 'claude.sh').text_is('#tab-1', '.mcp.json')
