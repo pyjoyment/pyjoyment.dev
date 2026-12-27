@@ -213,10 +213,10 @@ response without `Content-Encoding`, does not compress again.
 
 ## Deployment
 
-The job Deploy of the workflow Build deploys the build of a push to `main`,
-or of a dispatch on `main`, with `deploy.py`, in the environment `production`,
-which takes `main` only and waits for no approval, as the code on `main` comes
-through pull requests:
+The job Deploy Site of the workflow Build deploys the build of a push to
+`main`, or of a dispatch on `main`, with `deploy.py`, in the environment
+`production`, which takes `main` only and waits for no approval, as the code on
+`main` comes through pull requests:
 
 ```sh
 AWS_PROFILE=<profile> mise exec -- uv run --project site python deploy.py --distribution E3L54LJQ60FS5U site/dist/function.zip
@@ -251,15 +251,19 @@ thousand of a month.
 The echo has no image, as the function has none: `generate cloud-run-source`
 writes `echo/dist/source.tar.gz`, the application with Pyjoyment, which Cloud
 Run runs on its own base image of Python, whose security updates it applies
-itself. The workflow Echo builds the archive, only when the echo changes, as a
-new revision closes its WebSockets, and tests a server of it with
-`t/echo_online.py`. On `main`, `deploy_echo.py` uploads the archive to its
-bucket and gives it to the service with `Pyjo.GCP.Client` of Pyjo-GCP, with the
-base image and the command, and waits until the new revision is ready, as the
-state of the service says, since the operations of Cloud Run are of the project,
-which the service account of the deployment does not read. The version of
-Python of `BASE_IMAGE` of the script and of `--python` in the workflow is the
-same. No secret of GitHub has a key: `google-github-actions/auth` writes the
+itself. The job Build builds the archive next to `function.zip`, and tests a
+server of it with `t/echo_online.py`. On `main`, the job Deploy Echo runs
+`deploy_echo.py`, which uploads the archive to its bucket and gives it to the
+service with `Pyjo.GCP.Client` of Pyjo-GCP, with the base image and the
+command, and waits until the new revision is ready, as the state of the service
+says, since the operations of Cloud Run are of the project, which the service
+account of the deployment does not read. A new revision closes the WebSockets,
+so a change of the site must not make one: the archive of the same echo is the
+same file in each run of the workflow, and `deploy_echo.py` leaves a service
+that has it as it is. An archive that is built elsewhere has other bytecode,
+and a deployment of it by hand makes a new revision. The version of Python of
+`BASE_IMAGE` of the script and of `--python` in the workflow is the same. No
+secret of GitHub has a key: `google-github-actions/auth` writes the
 configuration of Workload Identity Federation, with which Pyjo-GCP exchanges
 the OIDC token of the job for the one of the service account.
 
@@ -345,7 +349,7 @@ in `us-east1`, with the Application Default Credentials of whoever applies
 it: the APIs, the bucket of the archives, the service of Cloud Run, and Workload
 Identity Federation of GitHub Actions. The configuration creates the service
 with an image of Google, which answers each path, also the one of the startup
-probe, and the workflow Echo changes the code, which OpenTofu ignores, as the
+probe, and the job Deploy Echo changes the code, which OpenTofu ignores, as the
 one of the function. So the configuration is applied before the first deployment
 of the echo, whose job fails without the service. The provider is
 `google-beta`, as an archive in the place of an image is a preview of Cloud Run,

@@ -41,7 +41,7 @@ resource "google_project_iam_member" "echo" {
 }
 
 # The skeleton of the service, with an image of Google in the place of the application, which answers each path. A
-# deployment of the workflow Echo gives it the archive, with the base image and the command that run it, without
+# deployment of the workflow Build gives it the archive, with the base image and the command that run it, without
 # OpenTofu, which ignores them, as the code of the function. The archive in the place of an image is a preview of Cloud
 # Run, which only the beta provider has: the other one would take it away with a change of the service
 resource "google_cloud_run_v2_service" "echo" {

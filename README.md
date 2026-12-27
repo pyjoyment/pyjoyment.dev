@@ -44,16 +44,16 @@ uv run --directory site python app.py generate lambda-zip --arch arm64 --runtime
 
 ## Deployment
 
-A push to `main` builds the function and deploys it, with the role of the
-environment `production`. `deploy.py` deploys a build by hand too:
+A push to `main` builds the function and the echo and deploys them, in the
+workflow Build, with the roles of the environment `production`. `deploy.py`
+deploys a build by hand too:
 
 ```sh
 AWS_PROFILE=<profile> uv run --project site python deploy.py --distribution E3L54LJQ60FS5U site/dist/function.zip
 ```
 
-A change of `echo/` builds the archive of its source and deploys it to Cloud
-Run, in the workflow Echo, without an image. By hand, with the credentials of
-`gcloud auth application-default login`:
+The echo is an archive of its source, which Cloud Run runs without an image. By
+hand, with the credentials of `gcloud auth application-default login`:
 
 ```sh
 uv run --directory echo python app.py generate cloud-run-source --python 3.15

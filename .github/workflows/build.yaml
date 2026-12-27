@@ -13,9 +13,11 @@ permissions:
   contents: read
 
 jobs:
-  # function.zip of the function, for the runtime and the architecture of
-  # tofu/, without Pyjoyment, which its public layer gives the function, and
-  # with the precompressed variants of the static files of the site.
+  # function.zip of the site, for the runtime and the architecture of tofu/,
+  # without Pyjoyment, which its public layer gives the function, and with the
+  # precompressed variants of its static files, and source.tar.gz of the echo,
+  # for the Python of the base image of deploy_echo.py, with a WebSocket to a
+  # server of it, as Cloud Run runs it.
   build:
     name: Build
 
@@ -49,11 +51,36 @@ jobs:
           path: site/dist/function.zip
           retention-days: 7
 
+      - name: Build the echo
+        run: uv run --directory echo python app.py generate cloud-run-source --python 3.15
+
+      # The python of mise, whose only Pyjoyment is the one of the archive
+      - name: Test the echo
+        env:
+          ECHO_URL: ws://127.0.0.1:8080/echo
+          PORT: "8080"
+          PYJO_MODE: production
+        run: |
+          mkdir "$RUNNER_TEMP/workspace"
+          tar -xzf echo/dist/source.tar.gz -C "$RUNNER_TEMP/workspace"
+          (cd "$RUNNER_TEMP/workspace" && exec python app.py prefork) &
+          server=$!
+          uv run --project site python -m Pyjo.Prove -l -v t/echo_online.py
+          kill "$server"
+          wait "$server"
+
+      - name: Upload the echo
+        uses: actions/upload-artifact@v7
+        with:
+          name: echo
+          path: echo/dist/source.tar.gz
+          retention-days: 7
+
   # The function of a build of main, with the role of the environment
   # production, which takes main only and waits for no approval, as the code
   # on main comes through pull requests. Two deployments never run at once.
-  deploy:
-    name: Deploy
+  deploy-site:
+    name: Deploy Site
 
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -63,7 +90,7 @@ jobs:
       url: https://pyjoyment.dev
 
     concurrency:
-      group: deploy
+      group: deploy-site
       cancel-in-progress: false
 
     runs-on: ubuntu-26.04-arm
@@ -99,3 +126,61 @@ jobs:
           # The log without the time and the process, which the log of GitHub Actions has
           PYJO_LOG_FORMAT: plain
         run: uv run --project site python deploy.py --distribution E3L54LJQ60FS5U site/dist/function.zip
+
+  # The archive of the same build, with the service account of the environment
+  # production. An echo that has not changed is the same archive, which makes
+  # no new revision, so its WebSockets stay open.
+  deploy-echo:
+    name: Deploy Echo
+
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    environment:
+      name: production
+      url: https://pyjoyment.dev/echo
+
+    concurrency:
+      group: deploy-echo
+      cancel-in-progress: false
+
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5
+        with:
+          version: 2026.12.15 # datasource=github-releases depName=jdx/mise
+
+      - name: Download the echo
+        uses: actions/download-artifact@v8
+        with:
+          name: echo
+          path: echo/dist
+
+      # The file of the credentials, which auth names in
+      # GOOGLE_APPLICATION_CREDENTIALS, for Pyjo-GCP
+      - name: Credentials of Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/898995420830/locations/global/workloadIdentityPools/github/providers/github
+          service_account: pyjoyment-dev-echo-deploy@pyjoyment.iam.gserviceaccount.com
+
+      - name: Deploy
+        env:
+          # The log without the time and the process, which the log of GitHub Actions has
+          PYJO_LOG_FORMAT: plain
+        run: uv run --project site python deploy_echo.py echo/dist/source.tar.gz
+
+      - name: Test the service
+        env:
+          ECHO_URL: wss://pyjoyment.dev/echo
+        run: uv run --project site python -m Pyjo.Prove -l -v t/echo_online.py

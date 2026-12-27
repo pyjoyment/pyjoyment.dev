@@ -34,12 +34,12 @@ output "echo_url" {
 }
 
 output "echo_deploy_service_account" {
-  description = "The service account of the deployment of the echo, for service_account of the workflow Echo"
+  description = "The service account of the deployment of the echo, for service_account of the workflow Build"
   value       = google_service_account.echo_deploy.email
 }
 
 output "echo_identity_provider" {
-  description = "The provider of the identities of GitHub Actions, for workload_identity_provider of the workflow Echo"
+  description = "The provider of the identities of GitHub Actions, for workload_identity_provider of the workflow Build"
   value       = google_iam_workload_identity_pool_provider.github.name
 }
 
