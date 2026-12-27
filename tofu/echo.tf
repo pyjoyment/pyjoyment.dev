@@ -1,41 +1,30 @@
 # The echo of WebSockets of wss://pyjoyment.dev/echo, on Cloud Run, as a function of AWS Lambda has no WebSockets
 
 resource "google_project_service" "echo" {
-  for_each = toset(["artifactregistry", "iam", "iamcredentials", "run", "sts"])
+  provider = google-beta
+  for_each = toset(["iam", "iamcredentials", "run", "storage", "sts"])
 
   service            = "${each.key}.googleapis.com"
   disable_on_destroy = false
 }
 
-resource "google_artifact_registry_repository" "echo" {
-  repository_id = local.name
-  format        = "DOCKER"
-  description   = "The images of the echo of ${local.domain}"
+# The archives of "generate cloud-run-source", in the region of the service, which takes them from there. The names of
+# the buckets are the same for all projects
+resource "google_storage_bucket" "echo" {
+  provider = google-beta
 
-  # The image of the service and the ones before it
-  cleanup_policies {
-    id     = "delete"
-    action = "DELETE"
-
-    condition {
-      tag_state = "ANY"
-    }
-  }
-
-  cleanup_policies {
-    id     = "keep"
-    action = "KEEP"
-
-    most_recent_versions {
-      keep_count = 3
-    }
-  }
+  name                        = "${local.project}-${local.name}-echo"
+  location                    = local.region
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
 
   depends_on = [google_project_service.echo]
 }
 
 # Without any role, as the application calls no API of Google Cloud
 resource "google_service_account" "echo" {
+  provider = google-beta
+
   account_id   = "${local.name}-echo"
   display_name = "The echo of ${local.domain}"
 
@@ -43,8 +32,12 @@ resource "google_service_account" "echo" {
 }
 
 # The skeleton of the service, with an image of Google in the place of the application, which answers each path. A
-# deployment of the workflow Echo changes the image without OpenTofu, which ignores it, as the code of the function
+# deployment of the workflow Echo gives it the archive, with the base image and the command that run it, without
+# OpenTofu, which ignores them, as the code of the function. The archive in the place of an image is a preview of Cloud
+# Run, which only the beta provider has: the other one would take it away with a change of the service
 resource "google_cloud_run_v2_service" "echo" {
+  provider = google-beta
+
   name     = "${local.name}-echo"
   location = local.region
   ingress  = "INGRESS_TRAFFIC_ALL"
@@ -78,6 +71,23 @@ resource "google_cloud_run_v2_service" "echo" {
         }
       }
 
+      env {
+        name  = "PYJO_MODE"
+        value = "production"
+      }
+
+      # One worker, as the limits of the application are those of its process
+      env {
+        name  = "PYJO_WORKERS"
+        value = "1"
+      }
+
+      # Under the 10 seconds that Cloud Run gives an instance to stop
+      env {
+        name  = "PYJO_GRACEFUL_TIMEOUT"
+        value = "8"
+      }
+
       # The log of JSON, which Cloud Logging reads with its levels
       env {
         name  = "PYJO_LOG_FORMAT"
@@ -96,7 +106,15 @@ resource "google_cloud_run_v2_service" "echo" {
   }
 
   lifecycle {
-    ignore_changes = [client, client_version, template[0].containers[0].image]
+    ignore_changes = [
+      client,
+      client_version,
+      template[0].containers[0].args,
+      template[0].containers[0].base_image_uri,
+      template[0].containers[0].command,
+      template[0].containers[0].image,
+      template[0].containers[0].source_code,
+    ]
   }
 
   depends_on = [google_project_service.echo]
@@ -104,6 +122,8 @@ resource "google_cloud_run_v2_service" "echo" {
 
 # The OIDC tokens of GitHub Actions of the owner of the repository, by its ID, as a name can be taken over
 resource "google_iam_workload_identity_pool" "github" {
+  provider = google-beta
+
   workload_identity_pool_id = "github"
   display_name              = "GitHub Actions"
 
@@ -111,6 +131,8 @@ resource "google_iam_workload_identity_pool" "github" {
 }
 
 resource "google_iam_workload_identity_pool_provider" "github" {
+  provider = google-beta
+
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github"
   display_name                       = "GitHub Actions"
@@ -124,6 +146,8 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 }
 
 resource "google_service_account" "echo_deploy" {
+  provider = google-beta
+
   account_id   = "${local.name}-echo-deploy"
   display_name = "The deployment of the echo of ${local.domain}"
 
@@ -132,20 +156,25 @@ resource "google_service_account" "echo_deploy" {
 
 # Impersonated by the jobs of the environment production of the repository only, as the role of AWS
 resource "google_service_account_iam_member" "echo_deploy_github" {
+  provider = google-beta
+
   service_account_id = google_service_account.echo_deploy.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${local.subject}:environment:production"
 }
 
-# An image to the repository, and the service with it, which runs as its service account
-resource "google_artifact_registry_repository_iam_member" "echo_deploy" {
-  repository = google_artifact_registry_repository.echo.name
-  location   = google_artifact_registry_repository.echo.location
-  role       = "roles/artifactregistry.writer"
-  member     = google_service_account.echo_deploy.member
+# An archive to the bucket, and the service with it, which runs as its service account
+resource "google_storage_bucket_iam_member" "echo_deploy" {
+  provider = google-beta
+
+  bucket = google_storage_bucket.echo.name
+  role   = "roles/storage.objectUser"
+  member = google_service_account.echo_deploy.member
 }
 
 resource "google_cloud_run_v2_service_iam_member" "echo_deploy" {
+  provider = google-beta
+
   name     = google_cloud_run_v2_service.echo.name
   location = google_cloud_run_v2_service.echo.location
   role     = "roles/run.developer"
@@ -153,6 +182,8 @@ resource "google_cloud_run_v2_service_iam_member" "echo_deploy" {
 }
 
 resource "google_service_account_iam_member" "echo_deploy_run" {
+  provider = google-beta
+
   service_account_id = google_service_account.echo.name
   role               = "roles/iam.serviceAccountUser"
   member             = google_service_account.echo_deploy.member

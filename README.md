@@ -51,8 +51,14 @@ environment `production`. `deploy.py` deploys a build by hand too:
 AWS_PROFILE=<profile> uv run --project site python deploy.py --distribution E3L54LJQ60FS5U site/dist/function.zip
 ```
 
-A change of `echo/` builds its image and deploys it to Cloud Run, in the
-workflow Echo.
+A change of `echo/` builds the archive of its source and deploys it to Cloud
+Run, in the workflow Echo, without an image. By hand, with the credentials of
+`gcloud auth application-default login`:
+
+```sh
+uv run --directory echo python app.py generate cloud-run-source --python 3.15
+uv run --project site python deploy_echo.py echo/dist/source.tar.gz
+```
 
 ## Infrastructure
 

@@ -5,7 +5,7 @@ from Pyjo.Test import *
 import os
 
 
-# A server that runs already, as the container of the image of the echo, or the service behind CloudFront
+# A server that runs already, as the one of the archive of the echo, or the service behind CloudFront
 if not (url := os.environ.get('ECHO_URL')):
     plan(skip_all='set ECHO_URL to enable this test, as wss://pyjoyment.dev/echo')
 

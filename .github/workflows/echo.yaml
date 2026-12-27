@@ -22,12 +22,12 @@ permissions:
   contents: read
 
 jobs:
-  # The image of the echo, for x86-64, the only architecture of Cloud Run, and
-  # a WebSocket to its container.
-  image:
-    name: Echo Image
+  # source.tar.gz of the echo, for the Python of the base image of
+  # deploy_echo.py, and a WebSocket to a server of it, as Cloud Run runs it.
+  build:
+    name: Echo Build
 
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
 
     steps:
@@ -39,35 +39,38 @@ jobs:
         with:
           version: 2026.12.15 # datasource=github-releases depName=jdx/mise
 
-      - name: Build the image
-        run: docker build --tag echo echo
+      - name: Build the archive
+        run: uv run --directory echo python app.py generate cloud-run-source --python 3.15
 
-      - name: Test the image
+      # The python of mise, whose only Pyjoyment is the one of the archive
+      - name: Test the archive
         env:
           ECHO_URL: ws://127.0.0.1:8080/echo
+          PORT: "8080"
+          PYJO_MODE: production
         run: |
-          docker run --detach --name echo --env PORT=8080 --publish 127.0.0.1:8080:8080 echo
-          uv run --project site python -m Pyjo.Prove -l -v t/echo_online.py || { docker logs echo; exit 1; }
-          docker stop echo
-          test "$(docker inspect --format '{{.State.ExitCode}}' echo)" = 0
+          mkdir "$RUNNER_TEMP/workspace"
+          tar -xzf echo/dist/source.tar.gz -C "$RUNNER_TEMP/workspace"
+          (cd "$RUNNER_TEMP/workspace" && exec python app.py prefork) &
+          server=$!
+          uv run --project site python -m Pyjo.Prove -l -v t/echo_online.py
+          kill "$server"
+          wait "$server"
 
-      - name: Save the image
-        run: docker save echo | gzip > echo.tar.gz
-
-      - name: Upload the image
+      - name: Upload the archive
         uses: actions/upload-artifact@v7
         with:
           name: echo
-          path: echo.tar.gz
+          path: echo/dist/source.tar.gz
           retention-days: 7
 
-  # The image of a build of main, with the service account of the environment
+  # The archive of a build of main, with the service account of the environment
   # production, as the job Deploy of the workflow Build. The service is of
-  # tofu/, and only its image changes here.
+  # tofu/, and only its code changes here.
   deploy:
     name: Echo Deploy
 
-    needs: image
+    needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
 
     environment:
@@ -78,15 +81,12 @@ jobs:
       group: deploy-echo
       cancel-in-progress: false
 
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
 
     permissions:
       contents: read
       id-token: write
-
-    env:
-      IMAGE: europe-west1-docker.pkg.dev/pyjoyment/pyjoyment-dev/echo
 
     steps:
       - name: Checkout
@@ -97,38 +97,25 @@ jobs:
         with:
           version: 2026.12.15 # datasource=github-releases depName=jdx/mise
 
-      - name: Download the image
+      - name: Download the archive
         uses: actions/download-artifact@v8
         with:
           name: echo
+          path: echo/dist
 
-      # The file of the credentials for Pyjo-GCP, which auth names in
-      # GOOGLE_APPLICATION_CREDENTIALS, and the token for the registry
+      # The file of the credentials, which auth names in
+      # GOOGLE_APPLICATION_CREDENTIALS, for Pyjo-GCP
       - name: Credentials of Google Cloud
-        id: auth
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/898995420830/locations/global/workloadIdentityPools/github/providers/github
           service_account: pyjoyment-dev-echo-deploy@pyjoyment.iam.gserviceaccount.com
-          token_format: access_token
 
-      - name: Log in to Artifact Registry
-        env:
-          TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: echo "$TOKEN" | docker login --username oauth2accesstoken --password-stdin "https://${IMAGE%%/*}"
-
-      - name: Push the image
-        run: |
-          docker load --input echo.tar.gz
-          docker tag echo "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:$GITHUB_SHA"
-
-      # By its digest, which the service resolves a tag to anyway
       - name: Deploy
         env:
           # The log without the time and the process, which the log of GitHub Actions has
           PYJO_LOG_FORMAT: plain
-        run: uv run --project site python deploy_echo.py "$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")"
+        run: uv run --project site python deploy_echo.py echo/dist/source.tar.gz
 
       - name: Test the service
         env:

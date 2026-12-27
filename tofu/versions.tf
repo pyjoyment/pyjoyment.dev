@@ -11,9 +11,9 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
     }
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 7.0"
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 8.0"
     }
     http = {
       source  = "hashicorp/http"
@@ -51,7 +51,7 @@ provider "cloudflare" {
 }
 
 # With the Application Default Credentials, as of gcloud auth application-default login
-provider "google" {
+provider "google-beta" {
   project = local.project
   region  = local.region
 

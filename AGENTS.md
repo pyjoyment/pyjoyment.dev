@@ -18,8 +18,9 @@ to this one, `../Pyjoyment/AGENTS.md`.
   project of uv of its own, with `pyproject.toml` and `uv.lock`, which the
   generator reads in the directory of the application, so the tests, the
   configuration of the linters and the infrastructure are outside of it.
-- `echo/`: the echo of WebSockets, an application of its own with its
-  `Dockerfile`, a project of uv too.
+- `echo/`: the echo of WebSockets, an application and a project of uv of its
+  own, as `generate cloud-run-source` puts every file of the current directory
+  into its archive too.
 - `t/`: the tests.
 - `tofu/`: the infrastructure.
 - `deploy.py` and `deploy_echo.py`: the deployments of the function and of the
@@ -143,7 +144,7 @@ back, so its limits are those of the costs: `MAX_MESSAGE` of a message,
 `MAX_RATE` of the frames of all the clients of an instance, over which the one
 that sends is closed with 1013, a minute of inactivity, the `timeout` of Cloud
 Run, which ends each connection, and two instances. The rate counts in the
-process, so the image runs one worker, `PYJO_WORKERS=1`. The echo does not take
+process, so the service runs one worker, `PYJO_WORKERS=1`. The echo does not take
 `permessage-deflate`, so that a small frame is not a big message.
 
 The route of `GET`, the page of the URL in a browser, is after the WebSocket,
@@ -151,11 +152,7 @@ as it takes a handshake too, as in Mojolicious.
 
 The probes are at `/health/live` and `/health/ready`, as Cloud Run keeps some
 paths that end with `z` for itself. The service has no liveness probe, as the
-manager of prefork replaces a worker that hangs. The `Dockerfile` is of
-`generate dockerfile --user app --graceful-timeout 8`, under the 10 seconds
-that Cloud Run gives a container to stop, with the full version of Python,
-whose bumps of Renovate build and deploy a new image, and a numeric user, which
-hadolint wants.
+manager of prefork replaces a worker that hangs.
 
 ## Building
 
@@ -220,16 +217,20 @@ The deployment invalidates `/*` of the distribution at last, the files of
 `public/` that CloudFront keeps for an hour, which is one path of the free
 thousand of a month.
 
-The workflow Echo builds the image of the echo, only when the echo changes, as
-a new revision closes its WebSockets, and tests a container of it with
-`t/echo_online.py`. On `main`, the job Echo Deploy pushes that image to Artifact
-Registry, and `deploy_echo.py` gives it to the service with
-`Pyjo.GCP.Client` of Pyjo-GCP, and waits until the new revision is ready, as
-the state of the service says, since the operations of Cloud Run are of the
-project, which the service account of the deployment does not read. The image
-is for x86-64, as Cloud Run runs no other. No secret of GitHub has a key:
-`google-github-actions/auth` exchanges the OIDC token of the job for the one of
-the service account.
+The echo has no image, as the function has none: `generate cloud-run-source`
+writes `echo/dist/source.tar.gz`, the application with Pyjoyment, which Cloud
+Run runs on its own base image of Python, whose security updates it applies
+itself. The workflow Echo builds the archive, only when the echo changes, as a
+new revision closes its WebSockets, and tests a server of it with
+`t/echo_online.py`. On `main`, `deploy_echo.py` uploads the archive to its
+bucket and gives it to the service with `Pyjo.GCP.Client` of Pyjo-GCP, with the
+base image and the command, and waits until the new revision is ready, as the
+state of the service says, since the operations of Cloud Run are of the project,
+which the service account of the deployment does not read. The version of
+Python of `BASE_IMAGE` of the script and of `--python` in the workflow is the
+same. No secret of GitHub has a key: `google-github-actions/auth` writes the
+configuration of Workload Identity Federation, with which Pyjo-GCP exchanges
+the OIDC token of the job for the one of the service account.
 
 ## The Infrastructure
 
@@ -310,12 +311,15 @@ account has one provider of a URL.
 
 `echo.tf` is the skeleton of the echo in the project `pyjoyment` of Google Cloud,
 in `europe-west1`, with the Application Default Credentials of whoever applies
-it: the APIs, the repository of the images, the service of Cloud Run, and
-Workload Identity Federation of GitHub Actions. The configuration creates the
-service with an image of Google, which answers each path, also the one of the
-startup probe, and the workflow Echo changes the image, which OpenTofu ignores,
-as the code of the function. So the configuration is applied before the first
-deployment of the echo, whose job fails without the service.
+it: the APIs, the bucket of the archives, the service of Cloud Run, and Workload
+Identity Federation of GitHub Actions. The configuration creates the service
+with an image of Google, which answers each path, also the one of the startup
+probe, and the workflow Echo changes the code, which OpenTofu ignores, as the
+one of the function. So the configuration is applied before the first deployment
+of the echo, whose job fails without the service. The provider is
+`google-beta`, as an archive in the place of an image is a preview of Cloud Run,
+and the provider without it would take the archive away with a change of the
+service.
 
 `max_instance_count` is the one of the service, not of its template, which
 counts for each revision apart. The service takes the requests of anybody, also
@@ -339,7 +343,7 @@ PYJO_REACTOR=Pyjo.Reactor.Poll PYTHONDEVMODE=1 mise exec -- uv run --project sit
 `t/site.py` runs the application as a server, and as the function with the
 events of a Function URL, with `Pyjo.App.Lambda`, as Lambda runs it.
 `t/echo.py` runs the echo as a server, and `t/echo_online.py` tests one that
-runs already, as the container of its image, or the service, at `ECHO_URL`:
+runs already, as the one of its archive, or the service, at `ECHO_URL`:
 
 ```sh
 ECHO_URL=wss://pyjoyment.dev/echo mise exec -- uv run --project site python -m Pyjo.Prove -l -v t/echo_online.py
