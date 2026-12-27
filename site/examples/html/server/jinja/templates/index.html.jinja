@@ -1,0 +1,31 @@
+{% extends "layouts/base.html.jinja" %}
+{% from "_macros.html.jinja" import notice %}
+
+{% block title %}Shopping list{% endblock %}
+
+{% block content %}
+  {# The helpers of Pyjoyment are functions, with parentheses also without arguments #}
+  {% set added = flash('added') %}
+  {% if added %}
+    {{ notice('Added ' ~ added ~ '.') }}
+  {% endif %}
+
+  <ul>
+    {% for item in items | sort %}
+      <li>{{ item }}</li>
+    {% else %}
+      <li>Nothing to buy</li>
+    {% endfor %}
+  </ul>
+
+  <form action="{{ url_for('add') }}" method="post">
+    {{ csrf_field() }}
+    {{ text_field('item', placeholder='Butter') }}
+    {{ submit_button('Add') }}
+  </form>
+
+  {% set error = validation().error('item') %}
+  {% if error %}
+    {{ notice('The item is ' ~ error[0] ~ '.', kind='error') }}
+  {% endif %}
+{% endblock %}

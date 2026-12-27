@@ -52,6 +52,7 @@ LANGUAGES = {
     'ep': 'xml',
     'html': 'xml',
     'ini': 'ini',
+    'jinja': 'xml',
     'js': 'javascript',
     'json': 'json',
     'ps1': 'powershell',
