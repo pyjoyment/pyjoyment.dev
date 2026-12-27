@@ -36,6 +36,10 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
   name = "Managed-AllViewerExceptHostHeader"
 }
 
+data "aws_cloudfront_cache_policy" "disabled" {
+  name = "Managed-CachingDisabled"
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled         = true
   comment         = local.domain
@@ -57,6 +61,19 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # Cloud Run, which takes a request by its host, so without the one of the viewer too
+  origin {
+    origin_id   = "echo"
+    domain_name = split("/", google_cloud_run_v2_service.echo.uri)[2]
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
   # Without the methods with a body: the origin access control of a Function URL takes them only with the SHA-256 of
   # the body in x-amz-content-sha256, which the client computes, and the distribution rejects them before the function
   default_cache_behavior {
@@ -66,6 +83,17 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods           = ["GET", "HEAD"]
     compress                 = true
     cache_policy_id          = aws_cloudfront_cache_policy.site.id
+    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+  }
+
+  # The headers of the handshake of a WebSocket reach the origin with the policy of all the headers
+  ordered_cache_behavior {
+    path_pattern             = "/echo"
+    target_origin_id         = "echo"
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS"]
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
   }
 

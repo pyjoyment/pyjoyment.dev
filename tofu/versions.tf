@@ -11,6 +11,10 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 8.0"
+    }
     http = {
       source  = "hashicorp/http"
       version = "~> 3.0"
@@ -46,11 +50,25 @@ provider "cloudflare" {
   api_token = var.cloudflare_api_token
 }
 
+# With the Application Default Credentials, as of gcloud auth application-default login
+provider "google-beta" {
+  project = local.project
+  region  = local.region
+
+  default_labels = {
+    repository = "pyjoyment-dev"
+  }
+}
+
 locals {
   account_id = "959435416781"
   repository = "pyjoyment/pyjoyment.dev"
   domain     = "pyjoyment.dev"
   name       = "pyjoyment-dev"
+
+  # The project of Google Cloud of the echo, and its region
+  project = "pyjoyment"
+  region  = "us-east1"
 
   # The immutable subject of the OIDC tokens of the repository, with the IDs of its owner and of itself, as
   # sub_claim_prefix of `gh api repos/pyjoyment/pyjoyment.dev/actions/oidc/customization/sub` gives it

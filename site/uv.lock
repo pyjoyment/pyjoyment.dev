@@ -15,6 +15,18 @@ wheels = [
 ]
 
 [[package]]
+name = "pyjo-gcp"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyjoyment" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8b/2b/a95ddf33db95d20ee9266364bbb1e5a8eefe7a96fba3a47288aa39e7336e/pyjo_gcp-0.3.0.tar.gz", hash = "sha256:66c70c7ae97cd1b1f41723edddd3e18deb7222e046a0ec57de16f2c9516d46b8", size = 96822, upload-time = "2026-12-26T21:35:44.575Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/05/1a/3de807a7b7a9327de2ea6e8f05c6adf2198e261b9e5eaaab66d2adea204c/pyjo_gcp-0.3.0-py3-none-any.whl", hash = "sha256:667affd16026522559c789db3277467214bef141c51420929dcca8bd968b4270", size = 72565, upload-time = "2026-12-26T21:35:43.027Z" },
+]
+
+[[package]]
 name = "pyjoyment"
 version = "0.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -34,10 +46,14 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "pyjo-aws" },
+    { name = "pyjo-gcp" },
 ]
 
 [package.metadata]
 requires-dist = [{ name = "pyjoyment", specifier = "==0.7.1" }]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pyjo-aws", specifier = ">=0.2.0" }]
+dev = [
+    { name = "pyjo-aws", specifier = ">=0.2.0" },
+    { name = "pyjo-gcp", specifier = ">=0.3.0" },
+]

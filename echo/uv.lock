@@ -1,0 +1,23 @@
+version = 1
+revision = 5
+requires-python = ">=3.12"
+
+[[package]]
+name = "pyjoyment"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/48/2cf422c7f0bad056ce44ec5ab0d538fba602eef0000a7dac80b22d2e33d2/pyjoyment-0.7.1.tar.gz", hash = "sha256:3a1adb426140cb81655d4ad3724c5a114076419c4b423549b5f4005ad1495b0d", size = 2472528, upload-time = "2026-12-26T20:44:51.601Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/15/a9/fe456c5fe8a98de6071962538392b429aff0ff29d4f0d2659398a3e6b910/pyjoyment-0.7.1-py3-none-any.whl", hash = "sha256:d7d29d5682a8c62b9d33a281483a2b42760801a1b447c8ce9d346ef01d66abde", size = 1442815, upload-time = "2026-12-26T20:44:49.991Z" },
+]
+
+[[package]]
+name = "pyjoyment-dev-echo"
+version = "0"
+source = { virtual = "." }
+dependencies = [
+    { name = "pyjoyment" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pyjoyment", specifier = "==0.7.1" }]
