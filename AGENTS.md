@@ -310,7 +310,7 @@ the one of the account, of Pyjoyment-Lambda-Layers, which manages it, as an
 account has one provider of a URL.
 
 `echo.tf` is the skeleton of the echo in the project `pyjoyment` of Google Cloud,
-in `europe-west1`, with the Application Default Credentials of whoever applies
+in `us-east1`, with the Application Default Credentials of whoever applies
 it: the APIs, the bucket of the archives, the service of Cloud Run, and Workload
 Identity Federation of GitHub Actions. The configuration creates the service
 with an image of Google, which answers each path, also the one of the startup

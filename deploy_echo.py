@@ -30,10 +30,10 @@ from typing import Any
 
 
 BUCKET = 'pyjoyment-pyjoyment-dev-echo'
-SERVICE = 'projects/pyjoyment/locations/europe-west1/services/pyjoyment-dev-echo'
+SERVICE = 'projects/pyjoyment/locations/us-east1/services/pyjoyment-dev-echo'
 
 # The base image of the Python of "generate cloud-run-source --python 3.15", and the command that the generator tells
-BASE_IMAGE = 'europe-west1-docker.pkg.dev/serverless-runtimes/google-24/runtimes/python315'
+BASE_IMAGE = 'us-east1-docker.pkg.dev/serverless-runtimes/google-24/runtimes/python315'
 COMMAND = ['python', 'app.py', 'prefork']
 
 
