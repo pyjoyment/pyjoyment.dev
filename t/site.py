@@ -82,6 +82,10 @@ def check(t: Pyjo.Test.Pyjo.object, cache: str, analytics: bool) -> None:
         source = 'https://github.com/pyjoyment/pyjoyment.dev/blob/main/site/examples/http/server/lambda/app.py'
         t.attr_is('#panel-0 a.source', 'href', source).attr_is('#panel-0 a.source', 'target', '_blank')
 
+        # The templates of Jinja, as they are
+        t.get_ok('/html/server/jinja').status_is(200).text_is('#tab-1', 'templates/index.html.jinja')
+        t.text_like('#panel-1 code.language-xml', r'^{% extends "layouts/base\.html\.jinja" %}')
+
         # HCL of OpenTofu next to the AWS CLI, with the highlighting of public/js/hcl.js
         t.get_ok('/aws/server/lambda').status_is(200).text_is('#tab-2', 'main.tf')
         t.element_exists('#panel-2 code.language-hcl').element_exists('script[src="/js/hcl.js"]')

@@ -154,6 +154,14 @@ scenarios:
           - name: templates/index.html.ep
           - name: templates/_item.html.ep
           - name: templates/layouts/default.html.ep
+      - id: jinja
+        title: Jinja templates
+        summary: The same page with Jinja, with the inheritance of its templates, a macro and the helpers of Pyjoyment
+        files:
+          - name: app.py
+          - name: templates/index.html.jinja
+          - name: templates/_macros.html.jinja
+          - name: templates/layouts/base.html.jinja
       - id: xml-feed
         title: XML feed
         summary: An Atom feed of a template of XML, which escapes its values as one of HTML does
