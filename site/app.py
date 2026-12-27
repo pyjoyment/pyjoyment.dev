@@ -186,6 +186,7 @@ CONTENT_SECURITY_POLICY = {
     'img-src': ["'self'", 'https://img.shields.io', 'https://*.google-analytics.com', 'https://*.googletagmanager.com'],
     'connect-src': [
         "'self'",
+        'wss://pyjoyment.dev',
         'https://*.google-analytics.com',
         'https://*.analytics.google.com',
         'https://*.googletagmanager.com',

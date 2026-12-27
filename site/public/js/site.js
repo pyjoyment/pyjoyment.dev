@@ -4,6 +4,7 @@
 document.documentElement.classList.add("js");
 
 const SVG = "http://www.w3.org/2000/svg";
+const ECHO = "wss://pyjoyment.dev/echo";
 let drawn = new Set();
 
 function center(box, rect, edge) {
@@ -61,6 +62,8 @@ function select(tab) {
 }
 
 function enhance() {
+  // Not on a page that the browser has kept from before the joystick
+  document.querySelector(".joystick")?.removeAttribute("hidden");
   for (const code of document.querySelectorAll("main pre code:not(.hljs)")) {
     window.hljs?.highlightElement(code);
   }
@@ -88,6 +91,11 @@ async function navigate(url, push, focus) {
   document
     .querySelector("link[rel=canonical]")
     ?.replaceWith(doc.querySelector("link[rel=canonical]"));
+  // The logo stays, with its joystick on the side where it is
+  const logo = document.querySelector(".logo");
+  if (logo) {
+    doc.querySelector(".logo")?.replaceWith(logo);
+  }
   document.querySelector("main").replaceWith(doc.querySelector("main"));
   if (push) {
     window.history.pushState(null, "", url);
@@ -100,6 +108,86 @@ async function navigate(url, push, focus) {
   const example = document.querySelector(".example");
   if (example && !hadExample) {
     example.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+let socket;
+let idle;
+
+// The message that the echo sends back; the first one after a while waits for
+// the start of an instance. The connection stays for the next click, but not
+// for long, as the service is billed as long as one is open
+function echo(message) {
+  if (!socket || socket.readyState > WebSocket.OPEN) {
+    socket = new WebSocket(ECHO);
+  }
+  const ws = socket;
+  clearTimeout(idle);
+  return new Promise((resolve, reject) => {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const fail = () => {
+      listeners.abort();
+      ws.close();
+      reject(new Error("No echo"));
+    };
+    const timeout = setTimeout(fail, 15000);
+    signal.addEventListener("abort", () => clearTimeout(timeout));
+    ws.addEventListener("open", () => ws.send(message), { signal });
+    ws.addEventListener(
+      "message",
+      (event) => {
+        listeners.abort();
+        idle = setTimeout(() => ws.close(), 10000);
+        resolve(event.data);
+      },
+      { signal },
+    );
+    // A connection that the browser blocks has an error without a close
+    ws.addEventListener("error", fail, { signal });
+    ws.addEventListener("close", fail, { signal });
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(message);
+    }
+  });
+}
+
+// The joystick of the logo in the button, whose stick, in groups of the class
+// "stick", the style leans; an <img> would not take the style
+async function drawJoystick(button) {
+  const res = await fetch(button.dataset.src);
+  if (!res.ok) {
+    throw new Error(res.statusText);
+  }
+  const doc = new DOMParser().parseFromString(
+    await res.text(),
+    "image/svg+xml",
+  );
+  const svg = document.importNode(doc.documentElement, true);
+  svg.setAttribute("aria-hidden", "true");
+  button.append(svg);
+  // The style of the side where the stick is, before the one it moves to
+  svg.getBoundingClientRect();
+}
+
+// The stick stands upright until the echo comes back, which names the side it
+// leans to, or goes back without an echo
+async function play(button) {
+  if (button.ariaBusy === "true") {
+    return;
+  }
+  button.ariaBusy = "true";
+  const side = button.dataset.side ?? "right";
+  try {
+    if (!button.firstElementChild) {
+      await drawJoystick(button);
+    }
+    button.dataset.side = "middle";
+    button.dataset.side = await echo(side === "right" ? "left" : "right");
+  } catch {
+    button.dataset.side = side;
+  } finally {
+    button.ariaBusy = "false";
   }
 }
 
@@ -131,6 +219,12 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".copy");
   if (button) {
     copy(button);
+    return;
+  }
+
+  const joystick = event.target.closest(".joystick");
+  if (joystick) {
+    play(joystick);
     return;
   }
 

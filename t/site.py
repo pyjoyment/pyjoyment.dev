@@ -37,6 +37,10 @@ def check(t: Pyjo.Test.Pyjo.object, cache: str, analytics: bool) -> None:
         t.element_exists_not('script:not([src])').element_exists_not('style, [style]')
         secure(t)
         t.element_exists('h1 img[alt="Pyjoyment"]')
+
+        # The joystick of the logo, which sends an echo, hidden without JavaScript
+        t.element_exists('.logo > button.joystick[hidden][aria-label][data-src="/img/joystick.svg"]')
+        t.header_like('Content-Security-Policy', r"; connect-src 'self' wss://pyjoyment\.dev ")
         t.text_is('.tagline', 'Glue, run and ship Python applications. Zero dependencies.')
         t.text_is('.feature[href="/http"]', 'HTTP').text_is('.role[href="/server"]', 'Server')
         t.element_exists_not('[aria-current]').element_exists_not('.scenarios')
@@ -114,6 +118,10 @@ def check(t: Pyjo.Test.Pyjo.object, cache: str, analytics: bool) -> None:
         # The files of Pyjoyment, as the logo, too
         t.get_ok('/pyjo/logo-black-4x.svg').status_is(200).header_is('Cache-Control', cache)
         secure(t)
+
+        # The joystick of the logo, with the groups of its stick that public/css/site.css leans
+        t.get_ok('/img/joystick.svg').status_is(200).content_like(r'viewBox="0 0 86 76"')
+        t.element_count_is('g.stick', 2)
 
         # The snippet of Google Tag Manager, in a file of its own for the Content-Security-Policy
         t.get_ok('/js/gtm.js').status_is(200).content_like(r'gtag\("js", new Date\(\)\);')

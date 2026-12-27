@@ -1,13 +1,17 @@
 % c.layout('default')
 <header class="hero">
-  <h1>
-    <a href="<%= url_for('/') %>" data-nav data-id="home">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="<%= url_for('/pyjo/logo-white-4x.svg') %>">
-        <img src="<%= url_for('/pyjo/logo-black-4x.svg') %>" alt="Pyjoyment" width="322" height="76">
-      </picture>
-    </a>
-  </h1>
+  <div class="logo">
+    <h1>
+      <a href="<%= url_for('/') %>" data-nav data-id="home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="<%= url_for('/pyjo/logo-white-4x.svg') %>">
+          <img src="<%= url_for('/pyjo/logo-black-4x.svg') %>" alt="Pyjoyment" width="322" height="76">
+        </picture>
+      </a>
+    </h1>
+    %# Shown by site.js, over the joystick of the logo
+    <button type="button" class="joystick" data-src="<%= url_for('/img/joystick.svg') %>" title="Send an echo to wss://pyjoyment.dev/echo" aria-label="Send an echo over a WebSocket" hidden></button>
+  </div>
   <p class="tagline">Glue, run and ship Python applications. Zero dependencies.</p>
 </header>
 

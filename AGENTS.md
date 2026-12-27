@@ -78,6 +78,16 @@ A swap of `<main>` is a change of the history of the browser, not a load of a
 page, which the container of GTM counts as a page view only with a trigger of
 the changes of the history, or the enhanced measurement of GA4 that has one.
 
+The joystick of the logo is a button over the image, hidden without JavaScript,
+which sends an echo to `wss://pyjoyment.dev/echo`, also in development: the
+message is the side that the stick leans to once it comes back. The stick
+stands upright until then, and goes back without an answer. The script puts
+`public/img/joystick.svg`, the joystick cut out of the logo of Pyjoyment, at its
+size and place there, into the button, as the style of the page does not reach
+the parts of an `<img>`, and `.stick` of `site.css` leans it. The connection
+closes ten seconds after the last echo, as Cloud Run bills the instance as long
+as one is open. A swap of `<main>` keeps the logo.
+
 Each response, of a page, of a static file and of an error alike, has the
 headers of the plugin `SecurityHeaders` of `site/app.py`, which CloudFront
 keeps with the response: `Content-Security-Policy` and `Permissions-Policy`
