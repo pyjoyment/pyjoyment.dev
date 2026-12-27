@@ -143,7 +143,8 @@ lint:
     # few resources, reviewed with its plan
     - tflint
     # trivy: scanner for containers, infrastructure as code and dependencies;
-    # there are no containers, and the rest is what checkov would scan
+    # the only container is the echo on the image of Python, which Renovate
+    # bumps, and the rest is what checkov would scan
     - trivy
     # trufflehog: secret scanner; not needed here
     - trufflehog

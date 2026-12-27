@@ -1,0 +1,11 @@
+[project]
+name = "pyjoyment-dev-echo"
+version = "0"
+description = "The echo of WebSockets of pyjoyment.dev."
+requires-python = ">=3.12"
+# The Pyjoyment of the image, an exact version, as the one of site/pyproject.toml
+dependencies = ["Pyjoyment==0.7.1"]
+
+# Not a package: the application is the script app.py
+[tool.uv]
+package = false

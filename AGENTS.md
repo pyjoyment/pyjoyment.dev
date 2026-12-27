@@ -4,8 +4,9 @@
 
 The repository is the website of Pyjoyment, `pyjoyment.dev`: an application
 of Pyjoyment, its static files and its dynamic pages, which runs as an event
-function of AWS Lambda behind CloudFront, and the OpenTofu of its
-infrastructure. It is not a distribution: it installs nothing of its own. The
+function of AWS Lambda behind CloudFront, the echo of WebSockets at
+`wss://pyjoyment.dev/echo`, which runs on Cloud Run behind the same CloudFront,
+and the OpenTofu of their infrastructure. It is not a distribution: it installs nothing of its own. The
 conventions are those of Pyjoyment: read its `AGENTS.md` in the checkout next
 to this one, `../Pyjoyment/AGENTS.md`.
 
@@ -17,10 +18,12 @@ to this one, `../Pyjoyment/AGENTS.md`.
   project of uv of its own, with `pyproject.toml` and `uv.lock`, which the
   generator reads in the directory of the application, so the tests, the
   configuration of the linters and the infrastructure are outside of it.
+- `echo/`: the echo of WebSockets, an application of its own with its
+  `Dockerfile`, a project of uv too.
 - `t/`: the tests.
 - `tofu/`: the infrastructure.
-- `deploy.py`: the deployment of the function, outside of `site/`, so that it
-  is not in the function.
+- `deploy.py` and `deploy_echo.py`: the deployments of the function and of the
+  echo, outside of `site/`, so that they are not in the function.
 
 The configuration of ruff and pyright is in the root of the repository, in
 `ruff.toml` and `pyrightconfig.json`, for `site/` and `t/` alike: ruff skips a
@@ -129,6 +132,31 @@ control of a Function URL takes a request with a body only with the SHA-256
 of the body in `x-amz-content-sha256`, which the client computes, so a form or
 an API that posts needs another way before the distribution takes `POST`.
 
+## The Echo
+
+`echo/app.py` sends each message of a WebSocket back as it is. It runs on Cloud
+Run, as a Function URL has no WebSockets, and CloudFront passes `/echo` on to
+it, so that the domain and the certificate are the ones of the site.
+
+Anybody can connect, and Google Cloud and CloudFront bill what the echo sends
+back, so its limits are those of the costs: `MAX_MESSAGE` of a message,
+`MAX_RATE` of the frames of all the clients of an instance, over which the one
+that sends is closed with 1013, a minute of inactivity, the `timeout` of Cloud
+Run, which ends each connection, and two instances. The rate counts in the
+process, so the image runs one worker, `PYJO_WORKERS=1`. The echo does not take
+`permessage-deflate`, so that a small frame is not a big message.
+
+The route of `GET`, the page of the URL in a browser, is after the WebSocket,
+as it takes a handshake too, as in Mojolicious.
+
+The probes are at `/health/live` and `/health/ready`, as Cloud Run keeps some
+paths that end with `z` for itself. The service has no liveness probe, as the
+manager of prefork replaces a worker that hangs. The `Dockerfile` is of
+`generate dockerfile --user app --graceful-timeout 8`, under the 10 seconds
+that Cloud Run gives a container to stop, with the full version of Python,
+whose bumps of Renovate build and deploy a new image, and a numeric user, which
+hadolint wants.
+
 ## Building
 
 `generate lambda-zip --function-only` writes `site/dist/function.zip`, the
@@ -191,6 +219,17 @@ loses its layer after, as the code before needs it.
 The deployment invalidates `/*` of the distribution at last, the files of
 `public/` that CloudFront keeps for an hour, which is one path of the free
 thousand of a month.
+
+The workflow Echo builds the image of the echo, only when the echo changes, as
+a new revision closes its WebSockets, and tests a container of it with
+`t/echo_online.py`. On `main`, the job Echo Deploy pushes that image to Artifact
+Registry, and `deploy_echo.py` gives it to the service with
+`Pyjo.GCP.Client` of Pyjo-GCP, and waits until the new revision is ready, as
+the state of the service says, since the operations of Cloud Run are of the
+project, which the service account of the deployment does not read. The image
+is for x86-64, as Cloud Run runs no other. No secret of GitHub has a key:
+`google-github-actions/auth` exchanges the OIDC token of the job for the one of
+the service account.
 
 ## The Infrastructure
 
@@ -269,6 +308,23 @@ the same name made anew does not get the role. The OIDC provider of GitHub is
 the one of the account, of Pyjoyment-Lambda-Layers, which manages it, as an
 account has one provider of a URL.
 
+`echo.tf` is the skeleton of the echo in the project `pyjoyment` of Google Cloud,
+in `europe-west1`, with the Application Default Credentials of whoever applies
+it: the APIs, the repository of the images, the service of Cloud Run, and
+Workload Identity Federation of GitHub Actions. The configuration creates the
+service with an image of Google, which answers each path, also the one of the
+startup probe, and the workflow Echo changes the image, which OpenTofu ignores,
+as the code of the function. So the configuration is applied before the first
+deployment of the echo, whose job fails without the service.
+
+`max_instance_count` is the one of the service, not of its template, which
+counts for each revision apart. The service takes the requests of anybody, also
+at its own URL of `run.app`, as CloudFront has no identity of Google, and the
+echo has nothing to protect. The provider of the pool takes the tokens of the
+owner of the repository only, by its ID, and the service account of the
+deployment the subject of the environment `production` only, as the role of
+AWS.
+
 ## Tests
 
 The tests are scripts of `Pyjo.Test` in `t`, which `Pyjo.Prove` runs, on the
@@ -282,6 +338,12 @@ PYJO_REACTOR=Pyjo.Reactor.Poll PYTHONDEVMODE=1 mise exec -- uv run --project sit
 
 `t/site.py` runs the application as a server, and as the function with the
 events of a Function URL, with `Pyjo.App.Lambda`, as Lambda runs it.
+`t/echo.py` runs the echo as a server, and `t/echo_online.py` tests one that
+runs already, as the container of its image, or the service, at `ECHO_URL`:
+
+```sh
+ECHO_URL=wss://pyjoyment.dev/echo mise exec -- uv run --project site python -m Pyjo.Prove -l -v t/echo_online.py
+```
 
 ## Development
 

@@ -25,6 +25,13 @@ function of Lambda:
 uv run --project site python -m Pyjo.Prove -l -r t
 ```
 
+The echo of WebSockets, `wss://pyjoyment.dev/echo`, is an application of its
+own, `echo/app.py`:
+
+```sh
+uv run --directory echo python app.py daemon
+```
+
 ## Building the function
 
 `generate lambda-zip` writes `site/dist/function.zip`, with the application
@@ -44,6 +51,9 @@ environment `production`. `deploy.py` deploys a build by hand too:
 AWS_PROFILE=<profile> uv run --project site python deploy.py --distribution E3L54LJQ60FS5U site/dist/function.zip
 ```
 
+A change of `echo/` builds its image and deploys it to Cloud Run, in the
+workflow Echo.
+
 ## Infrastructure
 
 `tofu/` creates the function, its Function URL, the CloudFront distribution,
@@ -56,6 +66,9 @@ cloudflare_api_token  = "..."
 cloudflare_account_id = "..."
 aws_profile           = "<profile>"
 ```
+
+The echo is in the project `pyjoyment` of Google Cloud, with the credentials of
+`gcloud auth application-default login`.
 
 Without `aws_profile`, the profile is the one of `AWS_PROFILE`. The first
 apply takes the function of the build above:

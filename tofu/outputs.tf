@@ -27,3 +27,18 @@ output "name_servers" {
   description = "The name servers of the zone in Cloudflare, for the registration of the domain in Cloud Domains"
   value       = cloudflare_zone.site.name_servers
 }
+
+output "echo_url" {
+  description = "The URL of the service of Cloud Run, which CloudFront passes /echo on to"
+  value       = google_cloud_run_v2_service.echo.uri
+}
+
+output "echo_deploy_service_account" {
+  description = "The service account of the deployment of the echo, for service_account of the workflow Echo"
+  value       = google_service_account.echo_deploy.email
+}
+
+output "echo_identity_provider" {
+  description = "The provider of the identities of GitHub Actions, for workload_identity_provider of the workflow Echo"
+  value       = google_iam_workload_identity_pool_provider.github.name
+}
