@@ -3,7 +3,7 @@ uv run app.py generate lambda-zip --arch arm64 --runtime python3.15 --function-o
 
 # The layer of the Pyjoyment that the command above names, of the runtime and the region of the function
 LAYERS=https://github.com/pyjoyment/Pyjoyment-Lambda-Layers/releases/latest/download/layers.json
-LAYER=$(uv run --with Pyjoyment python -m Pyjo "g('$LAYERS').json('/pyjoyment-0_7_1-python3_15/eu-central-1')")
+LAYER=$(uv run --with Pyjoyment python -m Pyjo "g('$LAYERS').json('/pyjoyment-0_8_0-python3_15/eu-central-1')")
 
 # The role of the function has AWSLambdaBasicExecutionRole alone, which writes the log
 aws lambda create-function --function-name shop --runtime python3.15 --architectures arm64 \
