@@ -95,7 +95,8 @@ lint:
           run_from: ${root_or_parent_with(biome.jsonc)}
       run_timeout: 1m
   enabled:
-    - hadolint@2.17.0
+    - svgo@4.1.0
+    - hadolint@2.20.0
     - shellcheck@0.12.0
     - shfmt@3.15.0
     - actionlint@1.17.1
