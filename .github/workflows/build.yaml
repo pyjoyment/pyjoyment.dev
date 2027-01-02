@@ -31,7 +31,7 @@ jobs:
       - name: Set up mise
         uses: jdx/mise-action@v5
         with:
-          version: 2026.12.15 # datasource=github-releases depName=jdx/mise
+          version: 2026.12.23 # datasource=github-releases depName=jdx/mise
 
       # The compressor of br, without which --compress-encoding br fails
       - name: Install brotli
@@ -107,7 +107,7 @@ jobs:
       - name: Set up mise
         uses: jdx/mise-action@v5
         with:
-          version: 2026.12.15 # datasource=github-releases depName=jdx/mise
+          version: 2026.12.23 # datasource=github-releases depName=jdx/mise
 
       - name: Download the function
         uses: actions/download-artifact@v8
@@ -158,7 +158,7 @@ jobs:
       - name: Set up mise
         uses: jdx/mise-action@v5
         with:
-          version: 2026.12.15 # datasource=github-releases depName=jdx/mise
+          version: 2026.12.23 # datasource=github-releases depName=jdx/mise
 
       - name: Download the echo
         uses: actions/download-artifact@v8
