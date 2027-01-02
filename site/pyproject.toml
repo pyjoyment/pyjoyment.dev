@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 # The Pyjoyment of the tests, of the build and of the function: an exact version, so that only the pull request of
 # Renovate for Pyjoyment moves it, not a lock file maintenance. Pyjo-AWS has the plugin CloudWatch, which the layer of
 # Pyjoyment gives the function too
-dependencies = ["Pyjo-AWS>=0.3.0", "Pyjoyment==0.7.1"]
+dependencies = ["Pyjo-AWS>=0.3.0", "Pyjoyment==0.8.0"]
 
 # Not a package: the application is the script app.py, which "generate lambda-zip" puts into the function with the other
 # files of this directory
